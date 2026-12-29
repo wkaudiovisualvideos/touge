@@ -196,8 +196,11 @@ const step=(dt,film)=>{const fora=abs(S.loc.lat)>PT.sup,G9=PT.mu*(fora?mix(1,PT.
 
 /* piloto automático: segue o traçado ideal; nv é o ritmo */
 const pilot=(nv,pc,outros)=>{const v=S.vx,i=S.loc.i,p=at(i+Math.round((5+v*.36)/T.st));let tx=p.lx,tz=p.lz,lim=1e9;const cs=cos(S.a),sn=sin(S.a);
- if(outros){const lane=S.faixa||0;tx-=p.tz*lane;tz+=p.tx*lane;let alvo=null,df=15+v*.25;for(const o of outros){if(o==S||o.espera>0)continue;const dx=o.x-S.x,dz=o.z-S.z;if(abs(dx)>30||abs(dz)>30)continue;const f=dx*cs+dz*sn,l=o.loc.lat-S.loc.lat;if(f>0&&f<df&&abs(l)<2.5){df=f;alvo=o}if(abs(f)<4.6&&abs(l)<3.2&&f<=df){const w=l>0?-1:1;tx-=p.tz*w*1.1;tz+=p.tx*w*1.1}}
-  if(alvo){const livre=PT.meia-1.1,w=alvo.loc.lat>0?-1:1,q=clamp(alvo.loc.lat+w*2.9,-livre,livre),b=at(i+Math.round((5+v*.36)/T.st));tx=b.x-b.tz*q;tz=b.z+b.tx*q;if(df<7.5&&abs(alvo.loc.lat-S.loc.lat)<1.9)lim=max(3,alvo.vx+(df-5.4)*1.5)}}
+ /* escolhe a faixa: segue o traçado, mas guarda distância lateral de quem está ao lado ou logo à frente */
+ if(outros){const me=S.loc.lat,livre=PT.piso==1?PT.meia+.2:PT.meia-1;let q=p.o+(S.faixa||0);const v2=[];for(const o of outros){if(o==S||o.espera>0)continue;const dx=o.x-S.x,dz=o.z-S.z;if(abs(dx)>45||abs(dz)>45)continue;const f=dx*cs+dz*sn,dv=v-o.vx;if(f>-5.4&&f<9+max(0,dv)*1.3+v*.12)v2.push([f,o,o.loc.lat])}
+  v2.sort((a,b)=>abs(a[0])-abs(b[0]));for(const[f,o,l]of v2){if(abs(q-l)<2.55){const d=me-l,lado=abs(d)>1.1?Math.sign(d):abs(l)>1.6?-Math.sign(l):(q>=l?1:-1),n=l+lado*2.65;q=abs(n)<=livre?n:abs(l-lado*2.65)<=livre&&abs(d)<1.8?l-lado*2.65:clamp(n,-livre,livre)}
+   if(f>3&&f<9.5&&abs(me-l)<1.9)lim=min(lim,max(4,o.vx+(f-5)*1.9))}
+  const u=at(i+Math.round((v2.length?4+v*.42:5+v*.36)/T.st));q=clamp(q,-livre,livre);tx=u.x-u.tz*q;tz=u.z+u.tx*q}
  const e0=atan2(tz-S.z,tx-S.x)-S.a-S.beta,e=atan2(sin(e0),cos(e0));let vt=1e9;for(let k=0;k<4;k++)vt=min(vt,pc.v[(i+k+Math.round(v*.05))%TN]);vt=min(vt*nv,lim);I.ax=clamp(e*3.4,-1,1);I.gas=v<vt-.4?1:v<vt?.5:0;I.brake=v>vt*1.05+.5?1:0;I.hand=0;if(S.tonto>0){S.tonto-=1/120;I.gas*=.25;I.ax*=.45}};
 /* batida: cada carro é um retângulo com massa; o choque muda a velocidade e faz girar */
 let abalo=0;const CL=2.1,CW=.9,CI=1.75;
@@ -211,7 +214,7 @@ const bump=(A,B)=>{if(abs(A.loc.y-B.loc.y)>2.5)return;const dx=A.x-B.x,dz=A.z-B.
  const W=(c,co,si)=>[c.vx*co-c.vy*si,c.vx*si+c.vy*co],va=W(A,ca,sa),vb=W(B,cb,sb),ra=[px-A.x,pz-A.z],rb=[px-B.x,pz-B.z],X=(r,n)=>r[0]*n[1]-r[1]*n[0],rel=()=>[va[0]-A.w*ra[1]-vb[0]+B.w*rb[1],va[1]+A.w*ra[0]-vb[1]-B.w*rb[0]];
  const push=(n,j)=>{va[0]+=n[0]*j;va[1]+=n[1]*j;vb[0]-=n[0]*j;vb[1]-=n[1]*j;A.w+=X(ra,n)*j/CI;B.w-=X(rb,n)*j/CI},mass=n=>1/(2+X(ra,n)**2/CI+X(rb,n)**2/CI);
  let v=rel(),vn=v[0]*n[0]+v[1]*n[1];if(vn<0){const j=-(1+(vn<-2?.24:0))*vn*mass(n);push(n,j);v=rel();const t=[-n[1],n[0]],vt=v[0]*t[0]+v[1]*t[1];push(t,clamp(-vt*mass(t),-j*.32,j*.32));
-  for(const[c,w,co,si]of[[A,va,ca,sa],[B,vb,cb,sb]]){c.w=clamp(c.w,-3.6,3.6);c.vx=w[0]*co+w[1]*si;c.vy=-w[0]*si+w[1]*co;if(j>2&&c!=ME)c.tonto=min(1.1,max(c.tonto||0,.18+j*.055))}
+  for(const[c,w,co,si]of[[A,va,ca,sa],[B,vb,cb,sb]]){c.w=clamp(c.w,-3.6,3.6);c.vx=w[0]*co+w[1]*si;c.vy=-w[0]*si+w[1]*co;if(j>3.5&&c!=ME)c.tonto=min(1.1,max(c.tonto||0,.18+j*.055))}
   if(A==ME||B==ME){if(j>.9){thud(j*1.5);abalo=min(1,max(abalo,j*.075))}if(j>2.2)for(let q=0;q<min(9,j);q++)puffs.length<215&&puffs.push({x:px,y:A.loc.y+.5,z:pz,vx:(Math.random()-.5)*4+vb[0]*.4,vz:(Math.random()-.5)*4+vb[1]*.4,l:0,m:.35+Math.random()*.5,a:.34,r:Math.random()*6.3})}}};
 
 /* ---------- som: motor, pneus, chuva ---------- */
