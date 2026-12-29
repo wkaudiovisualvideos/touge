@@ -148,8 +148,8 @@ const restart=()=>{const g=(c,i,l,o=0)=>as(c,c==ME?IN:c.in,()=>{place(i,l);S.pro
  done=false;cd=opt.modo=='drift'?0:3.6;if(!cd)say('Vai!',900);skN=skI=0;puffs.length=0};
 /* move todos os adversários um passo */
 const rivais=(dt,antes)=>{for(const c of RV){if(c.espera>0){c.espera-=dt;if(c.espera>0)continue;if(!antes&&opt.modo=='rally')as(c,c.in,()=>{place(2,0);S.prog=S.loc.s})}
-  as(c,c.in,()=>{pilot(S.fin?.6:S.nv,S.pc,antes?RV:TODOS());step(dt,true);if(!S.fin){S.tot+=dt;if(opt.modo=='rally'){const k=floor(S.prog/60);if(S.sp[k]==null)S.sp[k]=S.tot}if(S.prog>=(PT.fim||PT.voltas)*T.len)S.fin=S.tot}S.par=S.vx<1.2?S.par+dt:0;if(S.par>2.5){const p=S.prog;place(S.loc.i,0);S.prog=p;S.vx=6;S.par=0}})}
- if(!antes){const t=TODOS();for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const a=t[i],b=t[j];if(!(a.espera>0||b.espera>0)&&abs(a.x-b.x)<5&&abs(a.z-b.z)<5)bump(a,b)}}};
+  as(c,c.in,()=>{pilot(S.fin?.6:S.nv,S.pc,antes?RV:TODOS());step(dt,true);if(!S.fin){S.tot+=dt;if(opt.modo=='rally'){const k=floor(S.prog/60);if(S.sp[k]==null)S.sp[k]=S.tot}if(S.prog>=(PT.fim||PT.voltas)*T.len)S.fin=S.tot}S.par=S.vx<1.2?S.par+dt:0;if(S.par>3&&!TODOS().some(o=>o!=S&&!(o.espera>0)&&hypot(o.x-S.x,o.z-S.z)<6)){const p=S.prog;place(S.loc.i,clamp(S.loc.lat,-PT.meia+1.3,PT.meia-1.3));S.prog=p;S.vx=6;S.par=0}})}
+ if(!antes){const t=TODOS();for(let z=0;z<2;z++)for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const a=t[i],b=t[j];if(!(a.espera>0||b.espera>0)&&abs(a.x-b.x)<5&&abs(a.z-b.z)<5)bump(a,b)}}};
 const TODOS=()=>TODOS.l||=[ME,...RV];
 /* classificação: na corrida vale a posição na pista; no rally, o tempo no mesmo ponto da etapa */
 const tempoEm=(c,p)=>{const k=max(0,floor(p/60));return c.sp[k]??(c.pc.t[min(TN-1,floor(p/T.st))]/c.nv+1.5)};
@@ -198,10 +198,21 @@ const step=(dt,film)=>{const fora=abs(S.loc.lat)>PT.sup,G9=PT.mu*(fora?mix(1,PT.
 const pilot=(nv,pc,outros)=>{const v=S.vx,i=S.loc.i,p=at(i+Math.round((5+v*.36)/T.st));let tx=p.lx,tz=p.lz,lim=1e9;const cs=cos(S.a),sn=sin(S.a);
  if(outros){const lane=S.faixa||0;tx-=p.tz*lane;tz+=p.tx*lane;let alvo=null,df=15+v*.25;for(const o of outros){if(o==S||o.espera>0)continue;const dx=o.x-S.x,dz=o.z-S.z;if(abs(dx)>30||abs(dz)>30)continue;const f=dx*cs+dz*sn,l=o.loc.lat-S.loc.lat;if(f>0&&f<df&&abs(l)<2.5){df=f;alvo=o}if(abs(f)<4.6&&abs(l)<3.2&&f<=df){const w=l>0?-1:1;tx-=p.tz*w*1.1;tz+=p.tx*w*1.1}}
   if(alvo){const livre=PT.meia-1.1,w=alvo.loc.lat>0?-1:1,q=clamp(alvo.loc.lat+w*2.9,-livre,livre),b=at(i+Math.round((5+v*.36)/T.st));tx=b.x-b.tz*q;tz=b.z+b.tx*q;if(df<7.5&&abs(alvo.loc.lat-S.loc.lat)<1.9)lim=max(3,alvo.vx+(df-5.4)*1.5)}}
- const e0=atan2(tz-S.z,tx-S.x)-S.a-S.beta,e=atan2(sin(e0),cos(e0));let vt=1e9;for(let k=0;k<4;k++)vt=min(vt,pc.v[(i+k+Math.round(v*.05))%TN]);vt=min(vt*nv,lim);I.ax=clamp(e*3.4,-1,1);I.gas=v<vt-.4?1:v<vt?.5:0;I.brake=v>vt*1.05+.5?1:0;I.hand=0};
-/* batida entre os dois carros: dois círculos em cada um */
-const bump=(A,B)=>{for(const a of[1.1,-1.1])for(const b of[1.1,-1.1]){const ax=A.x+cos(A.a)*a,az=A.z+sin(A.a)*a,bx=B.x+cos(B.a)*b,bz=B.z+sin(B.a)*b,dx=ax-bx,dz=az-bz,d=hypot(dx,dz);if(d>1.9||d<.01||abs(A.loc.y-B.loc.y)>3)continue;const n=[dx/d,dz/d],o=(1.9-d)/2;A.x+=n[0]*o;A.z+=n[1]*o;B.x-=n[0]*o;B.z-=n[1]*o;
-  const W=c=>[c.vx*cos(c.a)-c.vy*sin(c.a),c.vx*sin(c.a)+c.vy*cos(c.a)],p=W(A),q=W(B),vn=(p[0]-q[0])*n[0]+(p[1]-q[1])*n[1];if(vn<0){const j=-vn*.62;for(const[c,w,s]of[[A,p,1],[B,q,-1]]){w[0]+=n[0]*j*s;w[1]+=n[1]*j*s;c.vx=w[0]*cos(c.a)+w[1]*sin(c.a);c.vy=-w[0]*sin(c.a)+w[1]*cos(c.a)}if(vn<-1.5&&(A==ME||B==ME))thud(-vn)}}};
+ const e0=atan2(tz-S.z,tx-S.x)-S.a-S.beta,e=atan2(sin(e0),cos(e0));let vt=1e9;for(let k=0;k<4;k++)vt=min(vt,pc.v[(i+k+Math.round(v*.05))%TN]);vt=min(vt*nv,lim);I.ax=clamp(e*3.4,-1,1);I.gas=v<vt-.4?1:v<vt?.5:0;I.brake=v>vt*1.05+.5?1:0;I.hand=0;if(S.tonto>0){S.tonto-=1/120;I.gas*=.25;I.ax*=.45}};
+/* batida: cada carro é um retângulo com massa; o choque muda a velocidade e faz girar */
+let abalo=0;const CL=2.1,CW=.9,CI=1.75;
+const bump=(A,B)=>{if(abs(A.loc.y-B.loc.y)>2.5)return;const dx=A.x-B.x,dz=A.z-B.z;if(dx*dx+dz*dz>21)return;
+ const ca=cos(A.a),sa=sin(A.a),cb=cos(B.a),sb=sin(B.a),R=(c,s,x,z)=>CL*abs(c*x+s*z)+CW*abs(-s*x+c*z);let best=1e9,n=null;
+ for(const[x,z]of[[ca,sa],[-sa,ca],[cb,sb],[-sb,cb]]){const d=dx*x+dz*z,o=R(ca,sa,x,z)+R(cb,sb,x,z)-abs(d);if(o<=0)return;if(o<best){best=o;const g=d<0?-1:1;n=[x*g,z*g]}}
+ /* ponto de contato: média dos cantos que entraram no outro carro */
+ let px=0,pz=0,k=0;for(const[P,c,s,Q,c2,s2]of[[A,ca,sa,B,cb,sb],[B,cb,sb,A,ca,sa]])for(const u of[-1,1])for(const v of[-1,1]){const x=P.x+c*u*CL-s*v*CW,z=P.z+s*u*CL+c*v*CW,ex=x-Q.x,ez=z-Q.z;if(abs(ex*c2+ez*s2)<=CL+.03&&abs(-ex*s2+ez*c2)<=CW+.03){px+=x;pz+=z;k++}}
+ if(k){px/=k;pz/=k}else{px=(A.x+B.x)/2;pz=(A.z+B.z)/2}
+ const h=best/2+.003;A.x+=n[0]*h;A.z+=n[1]*h;B.x-=n[0]*h;B.z-=n[1]*h;
+ const W=(c,co,si)=>[c.vx*co-c.vy*si,c.vx*si+c.vy*co],va=W(A,ca,sa),vb=W(B,cb,sb),ra=[px-A.x,pz-A.z],rb=[px-B.x,pz-B.z],X=(r,n)=>r[0]*n[1]-r[1]*n[0],rel=()=>[va[0]-A.w*ra[1]-vb[0]+B.w*rb[1],va[1]+A.w*ra[0]-vb[1]-B.w*rb[0]];
+ const push=(n,j)=>{va[0]+=n[0]*j;va[1]+=n[1]*j;vb[0]-=n[0]*j;vb[1]-=n[1]*j;A.w+=X(ra,n)*j/CI;B.w-=X(rb,n)*j/CI},mass=n=>1/(2+X(ra,n)**2/CI+X(rb,n)**2/CI);
+ let v=rel(),vn=v[0]*n[0]+v[1]*n[1];if(vn<0){const j=-(1+(vn<-2?.24:0))*vn*mass(n);push(n,j);v=rel();const t=[-n[1],n[0]],vt=v[0]*t[0]+v[1]*t[1];push(t,clamp(-vt*mass(t),-j*.32,j*.32));
+  for(const[c,w,co,si]of[[A,va,ca,sa],[B,vb,cb,sb]]){c.w=clamp(c.w,-3.6,3.6);c.vx=w[0]*co+w[1]*si;c.vy=-w[0]*si+w[1]*co;if(j>2&&c!=ME)c.tonto=min(1.1,max(c.tonto||0,.18+j*.055))}
+  if(A==ME||B==ME){if(j>.9){thud(j*1.5);abalo=min(1,max(abalo,j*.075))}if(j>2.2)for(let q=0;q<min(9,j);q++)puffs.length<215&&puffs.push({x:px,y:A.loc.y+.5,z:pz,vx:(Math.random()-.5)*4+vb[0]*.4,vz:(Math.random()-.5)*4+vb[1]*.4,l:0,m:.35+Math.random()*.5,a:.34,r:Math.random()*6.3})}}};
 
 /* ---------- som: motor, pneus, chuva ---------- */
 let AC,E,snd=true;
@@ -298,7 +309,7 @@ const hint=()=>{const el=$('hint');if(!opt.guia||cd>0){el.hidden=true;hk='';retu
 let cy=null,clock=3;const tall=()=>innerWidth<innerHeight,gy=(x,z)=>locate(x,z,S.loc.i).y;
 const show3d=()=>{const t=touge.vit??PI-1.25+clock*.20,a=S.a+t,z=tall(),w0=abs(sin(t))*4.5+abs(cos(t))*2,l0=abs(cos(t))*2.1,d=touge.vit?4.9:min(10.4,(z?w0*.60/(tan(.45)*innerWidth/innerHeight):w0*.62/(tan(.36)*innerWidth/innerHeight*.62))+l0),x=S.x+cos(a)*d,w=S.z+sin(a)*d,y=S.loc.y;return[[x,max(y+1.55,gy(x,w)+.5),w],[S.x,y+.62,S.z],z?.90:.72]};
 const chase=dt=>{const L=S.loc,v=hypot(S.vx,S.vy),w=S.a+clamp(S.beta,-.8,.8)*.62;let d=(w-S.cam)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;S.cam+=d*(1-exp(-dt*5.5));const C=cos(S.cam),Z=sin(S.cam),R=(tall()?6.9:5.5)+v*.02,ex=S.x-C*R,ez=S.z-Z*R,ty=gy(ex,ez)+(tall()?2.15:1.7);cy=cy==null||abs(cy-ty)>8?ty:mix(cy,ty,1-exp(-dt*8));const j=v*.0003;
- return[[ex,cy+sin(clock*23)*j,ez],[S.x+C*5,L.y+1.02+L.sl*4*(C*L.tx+Z*L.tz)+sin(clock*31+1)*j,S.z+Z*5],(tall()?1.08:.86)+min(.2,v*.0045)]};
+ abalo*=exp(-dt*5);const q=abalo*.16;return[[ex+sin(clock*61)*q,cy+sin(clock*23)*j+sin(clock*73)*q,ez+cos(clock*67)*q],[S.x+C*5,L.y+1.02+L.sl*4*(C*L.tx+Z*L.tz)+sin(clock*31+1)*j,S.z+Z*5],(tall()?1.08:.86)+min(.2,v*.0045)]};
 
 /* ---------- quadro ---------- */
 const TX={},SZ=touch?1536:2048,SR=52,shT=gl.createTexture(),shF=gl.createFramebuffer();
