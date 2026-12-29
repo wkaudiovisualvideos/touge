@@ -159,14 +159,17 @@ void main(){vec2 R=vec2(textureSize(uD,0));float z=zv(u);vec3 P=pos(u,z);vec2 g=
  vec3 d=normalize(P);float D=min(length(P),58.),st=D/11.,sum=0.;for(int i=0;i<11;i++){float t=(float(i)+di)*st;vec3 w=uEye+d*t;vec3 h=(uS*vec4(w,1.)).xyz*.5+.5;float e=max(abs(h.x-.5),abs(h.y-.5))*2.;float l=e<1.?texture(uSh,vec3(h.xy,h.z-.0008)):.75;l=mix(l,.75,smoothstep(.8,1.,e));sum+=l*(.55+.9*vn(w.xz*.10+vec2(uT*.12,w.y*.3)));}
  float mu=max(dot(d,SUN),0.),ph=.16+.85*pow(mu,4.);sum=max(sum-11.*.42,-11.*.18);o=vec4(SC*sum*st*ph*(uAt.x*.6+.0009)*.62*uAr,ao);}`;
 const POST=`#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D uA,uB,uC;uniform highp sampler2D uD;uniform float uT,uS,uE,uFx,uCy;uniform vec2 uR,uZ;uniform vec3 uSun,uX,uY,uF,uEye;uniform mat4 uPV;uniform vec4 uCar,uRv[8];
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D uA,uB,uC;uniform highp sampler2D uD;uniform float uT,uS,uE,uFx,uCy;uniform vec2 uR,uZ;uniform vec3 uSun,uX,uY,uF,uEye;uniform mat4 uPV;uniform vec4 uCar,uRv[8],uDf;uniform float uFl;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float zv(vec2 p){return uZ.y/(textureLod(uD,p,0.).r*2.-1.+uZ.x);}
 void main(){vec2 v=u-.5;vec3 c=vec3(0);
  if(uFx>.5){ /* borrão pelo movimento real de cada ponto; o carro do jogador fica nítido */
   float z=zv(u);vec2 q=u*2.-1.;vec3 w=uEye+(uF+uX*q.x+uY*q.y)*z;vec4 p=uPV*vec4(w,1.);vec2 vel=(u-(p.xy/p.w*.5+.5))*.55;vec2 k=w.xz-uCar.xy;vec3 l=vec3(dot(k,uCar.zw),dot(k,vec2(-uCar.w,uCar.z)),w.y-uCy);bool me=abs(l.x)<2.7&&abs(l.y)<1.15&&l.z>.06&&l.z<2.;
   if(!me&&z<130.)for(int i=0;i<8;i++){vec2 r=w.xz-uRv[i].xy;if(dot(r,r)<7.8){float a=cos(uRv[i].z),b=sin(uRv[i].z);vec3 g=vec3(r.x*a+r.y*b,-r.x*b+r.y*a,w.y-uRv[i].w);if(abs(g.x)<2.7&&abs(g.y)<1.2&&g.z>.08&&g.z<2.){me=true;break;}}}
-  float m=length(vel);vel*=min(1.,.035/max(m,1e-5));if(me||m<.0006)c=textureLod(uA,u,0.).rgb;else{float W=0.;for(int i=0;i<7;i++){vec2 t=u+vel*((float(i)+.5)/7.-.5);float g=smoothstep(3.,1.2,z-zv(t))+.001;c+=min(textureLod(uA,t,0.).rgb,12.)*g;W+=g;}c/=W;}
+  float m=length(vel);vel*=min(1.,uDf.w/max(m,1e-5));if(me)vel*=0.;
+  /* desfoque: círculo de confusão cresce com a lente, a abertura e a distância do foco */
+  float coc=0.;if(uDf.x>0.&&!me){float dz=max(abs(z-uDf.y)-2.2,0.);coc=min(uDf.x*uDf.x*dz/max(z,.5)*uFl*.00095*(6./max(uDf.y,3.))*1.6,.036);}
+  if((me||m<.0006)&&coc<.0004)c=textureLod(uA,u,0.).rgb;else{float W=0.,n=uDf.z,ra=h(u*uR)*step(8.,n);for(float i=0.;i<n;i++){float a=i*2.39996+ra*6.283,rr=sqrt((i+.5)/n);vec2 t=u+vel*(fract(i*.61803+.5/n+ra)-.5)*1.+vec2(cos(a),sin(a)*uR.x/uR.y)*rr*coc;float zt=zv(t),g=n>8.?(abs(zt-uDf.y)<2.3&&abs(z-uDf.y)>2.3?.0008:1.):smoothstep(3.,1.2,z-zt)+.0005;vec3 s=min(textureLod(uA,t,0.).rgb,14.);if(coc>0.)g*=1.+.5*dot(s,vec3(.2));c+=s*g;W+=g;}c/=W;}
   vec2 e=1./vec2(textureSize(uC,0));vec4 f=.25*(textureLod(uC,u+e*vec2(-1.,-1.),0.)+textureLod(uC,u+e*vec2(1.,-1.),0.)+textureLod(uC,u+e*vec2(-1.,1.),0.)+textureLod(uC,u+e*vec2(1.,1.),0.));c=max(c*mix(1.,f.a,.85)+f.rgb,c*.55);}
  else{float w=uS*dot(v,v);for(int i=0;i<5;i++)c+=textureLod(uA,.5+v*(1.-w*float(i)*.018),0.).rgb;c*=.2;}
  c+=textureLod(uB,u,0.).rgb*.036;
