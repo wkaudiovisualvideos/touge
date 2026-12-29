@@ -38,7 +38,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .op [aria-pressed=true],#oGuia[aria-pressed=true]{background:#f3efe8;color:#0b1013}
 .op svg{display:block;width:100%;height:42px;margin-bottom:4px}.op path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round}
 #oCor button{padding:0;background:var(--c);min-height:44px;border:2px solid #fff3}#oCor [aria-pressed=true]{background:var(--c);border:3px solid #fff}
-#oGuia{width:100%;display:flex;justify-content:space-between;align-items:center;background:#1d2529;border-radius:8px;padding:6px 14px;font-weight:600;font-size:16px;line-height:1.1;text-align:left;min-height:44px}#oGuia span{font-weight:500;font-size:15px}
+#oDois button{text-align:left;padding:5px 12px;font-weight:600;font-size:16px;line-height:1.15}#oDois span{display:block;font-weight:500;font-size:14px}
 .ok{width:100%;margin-top:12px;background:#e5321f;color:#fff;font-weight:700;font-size:22px;border-radius:8px;min-height:52px}.ok:disabled{opacity:.7;font-size:18px}
 #best{margin:0;color:var(--amber);font-size:16px}#aviso{margin:0 0 10px}
 @media(orientation:landscape){#menu{flex-direction:row;justify-content:flex-start;padding-top:0;background:linear-gradient(90deg,#0009,#0000 60%)}#placa{position:fixed;right:24px;top:calc(18px + env(safe-area-inset-top));margin:0;text-align:right}#folha{width:min(430px,56vw);height:100%;max-height:none;border-radius:0;padding:22px 20px 20px calc(20px + env(safe-area-inset-left))}}
@@ -51,7 +51,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="pn" id="p-modo" role="tabpanel"><div class="op" id="oModo"></div><p id="nModo"></p></div>
   <div class="pn" id="p-carro" role="tabpanel" hidden><div class="op" id="oCarro"></div><div class="op" id="oCor"></div><div id="fichas"></div></div>
   <div class="pn" id="p-pista" role="tabpanel" hidden><div class="op rol" id="oPista"></div><p id="best"></p></div>
-  <div class="pn" id="p-rival" role="tabpanel" hidden><div class="op" id="oRival"></div><div class="op" id="oQtd"></div><p id="nRival"></p><button id="oGuia" data-g="guia" aria-pressed="true">Guia de cores na pista<span>Ligado</span></button></div>
+  <div class="pn" id="p-rival" role="tabpanel" hidden><div class="op" id="oRival"></div><div class="op" id="oQtd"></div><p id="nRival"></p><div class="op" id="oDois"><button id="oGuia" data-g="guia" aria-pressed="true">Guia na pista<span>Ligado</span></button><button id="oFx" data-g="fx" aria-pressed="true">Efeitos de luz<span>Ligados</span></button></div></div>
   <p id="aviso" hidden></p><button id="go" class="ok" disabled>Carregando 0%</button>
  </div></div>
 <div id="pausa" class="cx" hidden><h2>Pausa</h2><button id="pCont" class="ok">Continuar</button><button id="pRec">Voltar ao meio da pista</button><button id="pRei">Recomeçar</button><button id="pMenu">Trocar pista ou carro</button></div>
