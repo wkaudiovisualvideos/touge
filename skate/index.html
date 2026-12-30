@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>WK Skate</title>
+<meta name="claude:search" content="Jogo de skate 3D em que você desce ladeiras de uma cidade brasileira à beira-mar fazendo manobras: ollie, flip, giro, grab, corrimão e parede. Três pistas (fim de tarde, noite e serra com neblina), combo com multiplicador e medalhas. Funciona com toque ou teclado. Skateboarding, downhill, tricks.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WK Skate">
+<meta name="theme-color" content="#0b1013">
+<style>
+:root{--ink:#f3efe8;--deep:#0b1013;--sol:#ffc21a;--red:#e5321f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#0b1013;color:var(--ink);font:500 18px/1.3 "Avenir Next Condensed","Barlow Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Jogo de skate"></canvas>
+<style>
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(18px + env(safe-area-inset-top));background:linear-gradient(#0008,#0000 24%)}
+#placa{margin:0 20px;text-shadow:0 1px 10px #000c}#placa b{color:var(--sol);font-weight:600}
+#placa h1{margin:0;font-size:52px;line-height:.95;font-weight:700}
+#folha{background:#0b1013ec;padding:8px 18px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+.abas{display:flex;gap:4px;margin:0 -6px 12px}.abas button{flex:1;min-height:44px;background:none;font-size:19px;font-weight:600;color:#aaa59b;border-bottom:3px solid #0000}.abas [aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.pn{min-height:150px}.pn p{margin:8px 0 0;color:#c9c4ba}.pn p.rec{color:var(--sol);margin-top:2px}
+.op{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}
+.op button{min-height:54px;border-radius:8px;background:#1d2529;border:2px solid #0000;padding:4px 6px;line-height:1.1;font-weight:600}
+.op [aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.cor button{background:var(--k);min-height:44px;border:2px solid #fff3}.cor [aria-pressed=true]{background:var(--k);border:3px solid #fff}
+.pn small{display:block;font-size:15px;margin-bottom:4px;color:#c9c4ba}
+.ok{width:100%;margin-top:10px;background:var(--red)!important;color:#fff;font-weight:700;font-size:22px;border-radius:8px;min-height:54px}
+#aviso{margin:0 0 8px}
+.cx{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;background:#0b1013c4;text-align:center}
+.cx h2{margin:0;font-size:42px;line-height:1}.cx p{margin:0 0 6px;max-width:330px}
+.cx button{min-height:52px;border-radius:8px;background:#1d2529;font-size:19px;font-weight:600;width:min(320px,80vw);margin:0}
+#fPts{font-size:66px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#fMed{font-size:22px;font-weight:700;border-radius:99px;padding:4px 20px;color:#1a1300}
+@media(orientation:landscape){#menu{flex-direction:row;padding:0;background:linear-gradient(90deg,#0009,#0000 60%)}#folha{order:-1;width:min(430px,56vw);height:100%;border-radius:0;overflow-y:auto;touch-action:pan-y;padding:16px 20px 16px calc(20px + env(safe-area-inset-left))}#placa{align-self:flex-end;margin:0 calc(24px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) auto}#placa h1{font-size:40px}.cx{gap:7px}.cx button{min-height:44px}#fPts{font-size:46px}}
+</style>
+<div id="menu">
+ <div id="placa"><b>WK Games</b><h1>WK Skate</h1></div>
+ <div id="folha">
+  <div class="abas" role="tablist"><button role="tab" data-p="pista" aria-selected="true">Pista</button><button role="tab" data-p="skt" aria-selected="false">Skatista</button><button role="tab" data-p="aju" aria-selected="false">Manobras</button></div>
+  <div class="pn" id="p-pista"><div class="op" id="oPista"></div><p id="tPista"></p><p class="rec" id="tRec"></p></div>
+  <div class="pn" id="p-skt" hidden><small>Moletom</small><div class="op cor" id="oCam"></div><small>Shape</small><div class="op cor" id="oShp"></div></div>
+  <div class="pn" id="p-aju" hidden><p style="margin-top:0">Pular: segure para carregar e solte. No ar, toque em Flip, segure Grab ou use as setas para girar. Perto de corrimão ou parede, segure o mesmo botão do Grab.</p><div class="op" style="margin-top:10px"><button id="oMus" aria-pressed="true">Música</button><button id="oDic" aria-pressed="true">Dicas</button><button id="oViv" aria-pressed="false">Cor viva</button></div></div>
+  <p id="aviso" hidden></p><button id="go" class="ok">Descer</button>
+ </div>
+</div>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000c;padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 0 calc(18px + env(safe-area-inset-left))}
+.top{display:flex;justify-content:space-between}.top small{display:block;font-size:15px}.num{font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05}.top .num{font-size:34px}
+#bp{pointer-events:auto;margin-top:8px;height:44px;padding:0 14px;border-radius:8px;background:#0b101399;font-size:16px}
+#barra{width:92px;height:6px;border-radius:9px;background:#fff4;margin:8px 0 0 auto}#barra i{display:block;height:100%;width:0;border-radius:9px;background:var(--sol)}
+#combo{position:absolute;left:12px;right:12px;top:calc(118px + env(safe-area-inset-top));text-align:center;opacity:0;transition:opacity .2s}#combo.on{opacity:1}
+#cn{font-size:21px;font-weight:600;line-height:1.15}#cp{font-size:46px;color:var(--sol)}
+#dica{position:absolute;left:50%;top:calc(238px + env(safe-area-inset-top));transform:translateX(-50%);background:#f3efe8;color:#0b1013;text-shadow:none;border-radius:10px;padding:7px 16px;font-weight:700;font-size:19px;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
+#msg{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:44px;font-weight:700;opacity:0;transition:opacity .25s}#msg.on{opacity:1}
+.pad{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));display:none;gap:10px}.touch .pad{display:flex}
+#pl{left:calc(14px + env(safe-area-inset-left))}#pr{right:calc(14px + env(safe-area-inset-right));display:none;grid-template-columns:auto auto}.touch #pr{display:grid}
+.pad button{pointer-events:auto;width:76px;height:84px;border-radius:16px;background:#0b101380;border:1.5px solid #f3efe866;font-weight:700;font-size:18px;padding:2px}
+.pad button *{pointer-events:none}.pad svg{width:34px;height:34px;fill:currentColor;display:block;margin:auto}
+.pad button.on{background:#f3efe8;color:#0b1013;text-shadow:none}
+#pr .j{grid-column:1/-1;width:auto;height:74px;background:linear-gradient(90deg,var(--red) var(--g,0%),#0b101380 var(--g,0%))}
+@media(max-width:350px){.pad button{width:66px}}
+@media(orientation:landscape){#combo{top:calc(12px + env(safe-area-inset-top))}#dica{top:calc(108px + env(safe-area-inset-top))}}
+</style>
+<div id="hud" hidden>
+ <div class="top"><div><small>Pontos</small><div class="num" id="pts">0</div><button id="bp">Pausar</button></div><div style="text-align:right"><small>km/h</small><div class="num" id="kmh">0</div><div id="barra"><i></i></div></div></div>
+ <div id="combo"><div id="cn"></div><div class="num" id="cp"></div></div><div id="dica" hidden></div><div id="msg" role="status"></div>
+ <div class="pad" id="pl"><button data-k="l" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg></button><button data-k="r" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></button></div>
+ <div class="pad" id="pr"><button data-k="f" id="bF">Remar</button><button data-k="g" id="bG">Frear</button><button data-k="j" class="j" id="bJ">Pular</button></div>
+</div>
+<div id="pausa" class="cx" hidden><h2>Pausa</h2><button id="pC" class="ok">Continuar</button><button id="pR">Recomeçar</button><button id="pM">Menu</button><button id="pFps" style="background:none;font-size:16px;font-weight:500;min-height:44px"></button></div>
+<div id="fim" class="cx" hidden><h2>Fim da ladeira</h2><div id="fPts"></div><div id="fMed"></div><p id="fTxt"></p><button id="fR" class="ok">Descer de novo</button><button id="fM">Menu</button></div>
+<script>let sv={rec:{},cam:0,shp:0,pista:0,mus:true,dic:true,viva:false};try{sv={...sv,...JSON.parse(localStorage.getItem("wk-skate")||"{}")}}catch{}</script>
+<script src="a/corpo.js"></script>
+<script src="a/carros.js"></script>
+<script src="mundo.js"></script>
+<script src="luz.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
