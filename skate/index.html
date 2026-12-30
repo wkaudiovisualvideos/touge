@@ -39,7 +39,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .cor button{background:var(--k);min-height:44px;border:2px solid #fff3}.cor [aria-pressed=true]{background:var(--k);border:3px solid #fff}
 .pn small{display:block;font-size:15px;margin-bottom:4px;color:#c9c4ba}
 .ok{width:100%;margin-top:10px;background:var(--red)!important;color:#fff;font-weight:700;font-size:22px;border-radius:8px;min-height:54px}
-#aviso{margin:0 0 8px}
+#aviso{margin:0 0 8px}#mRol{height:118px;overflow-y:auto;touch-action:pan-y;margin-bottom:10px}#lMan{width:100%;border-collapse:collapse;font-size:16px}#lMan th{text-align:left;color:#aaa59b;font-weight:500;font-size:14px}#lMan td{padding:3px 4px 3px 0;border-top:1px solid #ffffff1c}#lMan td:first-child{font-size:20px;width:30px;color:var(--sol)}
 .cx{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;background:#0b1013c4;text-align:center}
 .cx h2{margin:0;font-size:42px;line-height:1}.cx p{margin:0 0 6px;max-width:330px}
 .cx button{min-height:52px;border-radius:8px;background:#1d2529;font-size:19px;font-weight:600;width:min(320px,80vw);margin:0}
@@ -53,7 +53,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="abas" role="tablist"><button role="tab" data-p="pista" aria-selected="true">Pista</button><button role="tab" data-p="skt" aria-selected="false">Skatista</button><button role="tab" data-p="aju" aria-selected="false">Manobras</button></div>
   <div class="pn" id="p-pista"><div class="op" id="oPista"></div><p id="tPista"></p><p class="rec" id="tRec"></p></div>
   <div class="pn" id="p-skt" hidden><small>Moletom</small><div class="op cor" id="oCam"></div><small>Shape</small><div class="op cor" id="oShp"></div></div>
-  <div class="pn" id="p-aju" hidden><p style="margin-top:0">Pular: segure para carregar e solte. No ar, toque em Flip, segure Grab ou use as setas para girar. Perto de corrimão ou parede, segure o mesmo botão do Grab.</p><div class="op" style="margin-top:10px"><button id="oMus" aria-pressed="true">Música</button><button id="oDic" aria-pressed="true">Dicas</button><button id="oViv" aria-pressed="false">Cor viva</button></div></div>
+  <div class="pn" id="p-aju" hidden><div id="mRol"><table id="lMan"></table><p>No ar, aponte o joystick e toque em Flip ou segure Grab: a direção escolhe a manobra. Com Pular solto e o joystick para o lado, você gira. No chão, Manual equilibra em duas rodas e o joystick para trás freia.</p></div><div class="op" style="margin-top:10px"><button id="oMus" aria-pressed="true">Música</button><button id="oDic" aria-pressed="true">Dicas</button><button id="oViv" aria-pressed="false">Cor viva</button></div></div>
   <p id="aviso" hidden></p><button id="go" class="ok">Descer</button>
  </div>
 </div>
@@ -67,9 +67,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #dica{position:absolute;left:50%;top:calc(238px + env(safe-area-inset-top));transform:translateX(-50%);background:#f3efe8;color:#0b1013;text-shadow:none;border-radius:10px;padding:7px 16px;font-weight:700;font-size:19px;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
 #msg{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:44px;font-weight:700;opacity:0;transition:opacity .25s}#msg.on{opacity:1}
 .pad{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));display:none;gap:10px}.touch .pad{display:flex}
-#pl{left:calc(14px + env(safe-area-inset-left))}#pr{right:calc(14px + env(safe-area-inset-right));display:none;grid-template-columns:auto auto}.touch #pr{display:grid}
-.pad button{pointer-events:auto;width:76px;height:84px;border-radius:16px;background:#0b101380;border:1.5px solid #f3efe866;font-weight:700;font-size:18px;padding:2px}
-.pad button *{pointer-events:none}.pad svg{width:34px;height:34px;fill:currentColor;display:block;margin:auto}
+#jz{position:absolute;left:0;bottom:0;width:50%;height:52%;pointer-events:auto;touch-action:none;display:none}.touch #jz{display:block}#js{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(34px + env(safe-area-inset-bottom));width:136px;height:136px;border-radius:50%;background:radial-gradient(#0b101333 40%,#0b1013a0);border:2px solid #f3efe866;pointer-events:none}#jb{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:#f3efe8d9;box-shadow:0 2px 10px #0008}#js.on #jb{background:#ffc21a}#pr{right:calc(14px + env(safe-area-inset-right));display:none;grid-template-columns:auto auto}.touch #pr{display:grid}
+.pad button{pointer-events:auto;width:82px;height:84px;border-radius:16px;background:#0b101380;border:1.5px solid #f3efe866;font-weight:700;font-size:18px;padding:2px}
+#bF,#bG{font-size:15px;line-height:1.05}.pad button *{pointer-events:none}.pad svg{width:34px;height:34px;fill:currentColor;display:block;margin:auto}
 .pad button.on{background:#f3efe8;color:#0b1013;text-shadow:none}
 #pr .j{grid-column:1/-1;width:auto;height:74px;background:linear-gradient(90deg,var(--red) var(--g,0%),#0b101380 var(--g,0%))}
 @media(max-width:350px){.pad button{width:66px}}
@@ -78,7 +78,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="hud" hidden>
  <div class="top"><div><small>Pontos</small><div class="num" id="pts">0</div><button id="bp">Pausar</button></div><div style="text-align:right"><small>km/h</small><div class="num" id="kmh">0</div><div id="barra"><i></i></div></div></div>
  <div id="combo"><div id="cn"></div><div class="num" id="cp"></div></div><div id="dica" hidden></div><div id="msg" role="status"></div>
- <div class="pad" id="pl"><button data-k="l" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z"/></svg></button><button data-k="r" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z"/></svg></button></div>
+ <div id="jz"><div id="js"><i id="jb"></i></div></div>
  <div class="pad" id="pr"><button data-k="f" id="bF">Remar</button><button data-k="g" id="bG">Frear</button><button data-k="j" class="j" id="bJ">Pular</button></div>
 </div>
 <div id="pausa" class="cx" hidden><h2>Pausa</h2><button id="pC" class="ok">Continuar</button><button id="pR">Recomeçar</button><button id="pM">Menu</button><button id="pFps" style="background:none;font-size:16px;font-weight:500;min-height:44px"></button></div>
