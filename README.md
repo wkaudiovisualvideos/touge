@@ -1,4 +1,4 @@
-# Touge do Lago, da WK Games
+# WK Racing, da WK Games
 
 Jogo de drift, corrida e rally no navegador, para celular e PC. Funciona sem internet depois de instalado.
 
